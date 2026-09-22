@@ -1,45 +1,48 @@
 <!doctype html>
 <html lang="de-CH">
-  <head>
-    <meta charset="utf-8" />
-    <title>Connect4 - Canvas</title>
-    <style>
-      canvas {
-        border: 3px solid black;
-      }
-    </style>
-  </head>
-  <body>
-    <canvas id="connect4" width="560" height="480"></canvas>
-    <script>
-      function drawCircle(canvasContex, x, y, color) {
-        canvasContex.fillStyle = color;
-        canvasContex.beginPath();
-        canvasContex.arc(x, y, 36, 0, Math.PI * 2, true);
-        canvasContex.fill();
-      }
 
-      function draw() {
-        const canvas = document.getElementById("connect4");
-        if (canvas.getContext) {
-          const ctx = canvas.getContext("2d");
-          
-          ctx.beginPath();
-          for (let i=1; i<=5; i++) {
-            ctx.moveTo(0, i*80);
-            ctx.lineTo(560, i*80);
-          }
-          for (let i=1; i<=6; i++) {
-            ctx.moveTo(i*80, 0);
-            ctx.lineTo(i*80, 480);
-          }          
-          ctx.stroke();
-          
-          drawCircle(ctx, 440, 440, "blue");
-          drawCircle(ctx, 120, 40, "red");
+<head>
+  <meta charset="utf-8" />
+  <title>Connect4 - Canvas</title>
+  <style>
+    canvas {
+      border: 3px solid black;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="connect4" width="560" height="480"></canvas>
+  <script>
+    function drawCircle(canvasContex, x, y, color) {
+      canvasContex.fillStyle = color;
+      canvasContex.beginPath();
+      canvasContex.arc(x, y, 36, 0, Math.PI * 2, true);
+      canvasContex.fill();
+    }
+
+    function draw() {
+      const canvas = document.getElementById("connect4");
+      if (canvas.getContext) {
+        const ctx = canvas.getContext("2d");
+
+        ctx.beginPath();
+        for (let i = 1; i <= 5; i++) {
+          ctx.moveTo(0, i * 80);
+          ctx.lineTo(560, i * 80);
         }
+        for (let i = 1; i <= 6; i++) {
+          ctx.moveTo(i * 80, 0);
+          ctx.lineTo(i * 80, 480);
+        }
+        ctx.stroke();
+
+        drawCircle(ctx, 440, 440, "blue");
+        drawCircle(ctx, 120, 40, "red");
       }
-      window.addEventListener("load", draw);
-    </script>
-  </body>
+    }
+    window.addEventListener("load", draw);
+  </script>
+</body>
+
 </html>
