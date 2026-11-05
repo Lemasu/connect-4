@@ -50,56 +50,7 @@
 
 <body>
 
-  <div class="board">
-
-    <div class="field"></div>
-    <div class="field">
-      <div class="red piece"></div>
-    </div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field"></div>
-    <div class="field">
-      <div class="blue piece"></div>
-    </div>
-    <div class="field"></div>
-
-  </div>
+  <div class="board"></div>
 
   <script>
     function elt(type, attrs, ...children) {
@@ -113,6 +64,19 @@
       }
       return node
     }
+
+    function showBoard() {
+      const rows = 6
+      const columns = 7
+      const numOfFields = rows * columns
+      const board = document.getElementsByClassName("board")[0]
+      for (let i = 0; i < numOfFields; i++) {
+        const field = elt("div", { class: "field" })
+        board.appendChild(field)
+      }
+    }
+
+    showBoard()
   </script>
 
 </body>
