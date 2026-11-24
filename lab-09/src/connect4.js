@@ -3,6 +3,7 @@ const columns = 7
 const noPiece = ""
 const bluePiece = "b"
 const redPiece = "r"
+const noEmptyField = -1
 
 function getNewGameState() {
   return {
@@ -44,11 +45,32 @@ function appendPiece(field, piece) {
   }
 }
 
+function getRowOfLowestEmptyField(column) {
+  let row = rows - 1
+  let fieldFound = false
+  while (!fieldFound && row >= 0) {
+    if (state.board[row][column] === noPiece) {
+      fieldFound = true
+    } else {
+      row--
+    }
+  }
+  return row
+}
+
+function columnHasCapacity(rowOfEmptyField) {
+  return rowOfEmptyField > noEmptyField
+}
+
 function placePiece(event) {
-  const dataset = event.currentTarget.dataset
-  state.board[dataset.row][dataset.column] = state.turnOfPlayerRed ? redPiece : bluePiece
-  state.turnOfPlayerRed = !state.turnOfPlayerRed
-  showBoard()
+  const column = event.currentTarget.dataset.column
+  const rowOfEmptyField = getRowOfLowestEmptyField(column)
+  if (columnHasCapacity(rowOfEmptyField)) {
+    const piece = state.turnOfPlayerRed ? redPiece : bluePiece
+    state.board[rowOfEmptyField][column] = piece
+    state.turnOfPlayerRed = !state.turnOfPlayerRed
+    showBoard()
+  }
 }
 
 function showBoard() {
@@ -56,7 +78,7 @@ function showBoard() {
   removeChildren(board)
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
-      const field = elt("div", { class: "field", "data-row": row.toString(), "data-column": column.toString() })
+      const field = elt("div", { class: "field", "data-column": column.toString() })
       field.addEventListener("click", placePiece)
       appendPiece(field, state.board[row][column])
       board.appendChild(field)
