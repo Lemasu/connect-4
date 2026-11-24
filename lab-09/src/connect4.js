@@ -69,7 +69,7 @@ function placePiece(event) {
     const piece = state.turnOfPlayerRed ? redPiece : bluePiece
     state.board[rowOfEmptyField][column] = piece
     state.turnOfPlayerRed = !state.turnOfPlayerRed
-    showBoard()
+    updateGame()
   }
 }
 
@@ -86,4 +86,19 @@ function showBoard() {
   }
 }
 
-showBoard()
+function updateCurrentPlayerInfo() {
+  const currentPlayer = state.turnOfPlayerRed ? "Rot" : "Blau"
+  const infoText = "Spieler " + currentPlayer + " ist am Zug."
+  document.getElementById("current-player-info").innerText = infoText
+}
+
+function updateGame() {
+  showBoard()
+  updateCurrentPlayerInfo()
+}
+
+updateGame()
+document.getElementById("new-game").addEventListener("click", (event) => {
+  state = getNewGameState()
+  updateGame()
+})
