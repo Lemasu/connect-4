@@ -7,7 +7,7 @@ const redPiece = "r"
 function getNewGameState() {
   return {
     board: Array(rows).fill(noPiece).map(el => Array(columns).fill(noPiece)),
-    turnOfPlayerBlue: true
+    turnOfPlayerRed: true
   }
 }
 
@@ -46,8 +46,8 @@ function appendPiece(field, piece) {
 
 function placePiece(event) {
   const dataset = event.currentTarget.dataset
-  state.board[dataset.row][dataset.column] = state.turnOfPlayerBlue ? bluePiece : redPiece
-  state.turnOfPlayerBlue = !state.turnOfPlayerBlue
+  state.board[dataset.row][dataset.column] = state.turnOfPlayerRed ? redPiece : bluePiece
+  state.turnOfPlayerRed = !state.turnOfPlayerRed
   showBoard()
 }
 
