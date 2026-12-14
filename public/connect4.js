@@ -119,6 +119,7 @@ function handleWin() {
   winnerInfoLabel.innerText = ""
   if (playerRedWon || playerBlueWon) {
     winnerInfoLabel.innerText = playerRedWon ? "Rot hat gewonnen" : "Blau hat gewonnen"
+    document.getElementById("current-player-info").innerText = ""
     disablePiecePlacement()
   }
 }
@@ -165,4 +166,7 @@ function newGame() {
   updateGame()
 }
 
+document.getElementById("load-game").addEventListener("click", loadState)
+document.getElementById("save-game").addEventListener("click", saveState)
+document.getElementById("new-game").addEventListener("click", newGame)
 updateGame()
