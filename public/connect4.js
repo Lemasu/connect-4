@@ -7,7 +7,6 @@ const noPiece = ""
 const playerBlue = "b"
 const playerRed = "r"
 const noEmptyField = -1
-const service = "http://localhost:3000/api/data/c4state?api-key=c4game"
 
 function getNewGameState() {
   return {
@@ -17,18 +16,6 @@ function getNewGameState() {
 }
 
 let state = getNewGameState()
-
-function elt(type, attrs, ...children) {
-  let node = document.createElement(type)
-  Object.keys(attrs).forEach(key => {
-    node.setAttribute(key, attrs[key])
-  })
-  for (let child of children) {
-    if (typeof child != "string") node.appendChild(child)
-    else node.appendChild(document.createTextNode(child))
-  }
-  return node
-}
 
 function getBoard() {
   return document.getElementsByClassName("board")[0]
@@ -127,33 +114,24 @@ function updateGame() {
 }
 
 async function loadState() {
-  try {
-    const result = await fetch(service)
-    const loadedGameState = await result.json()
-    state = loadedGameState
+  const infoText = document.getElementById("persist-game-info")
+  const loadedGameState = localStorage.getItem("state")
+  if (loadedGameState !== null) {
+    state = JSON.parse(loadedGameState)
+    infoText.infoText = "Game loaded successfully."
     updateGame()
-  } catch (e) {
-    console.log("This is my error: " + e)
-    const infoText = document.getElementById("persist-game-info")
-    infoText.innerText = "Something went wrong when trying to load the game from the server."
+  } else {
+    infoText.innerText = "There is no saved game that can be loaded."
   }
 }
 
 async function saveState() {
   const infoText = document.getElementById("persist-game-info")
   try {
-    const result = await fetch(service, {
-      method: "PUT",
-      headers: { "Content-type": "application/json" },
-      body: JSON.stringify(state)
-    })
-    if (result.ok) {
-      infoText.innerText = "Game successfully saved to server."
-    } else {
-      infoText.innerText = "Something went wrong when trying to save the game to the server."
-    }
+    localStorage.setItem("state", JSON.stringify(state))
+    infoText.innerText = "Game successfully saved."
   } catch (e) {
-    infoText.innerText = "Something went wrong when trying to save the game to the server."
+    infoText.innerText = "Could not save the game. This might be due to the storage quota being exceeded."
   }
 }
 
