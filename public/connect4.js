@@ -1,4 +1,5 @@
 import { connect4Winner } from "./winner.js"
+import { render } from "./render.js"
 
 const rows = 6
 const columns = 7
@@ -29,10 +30,6 @@ function elt(type, attrs, ...children) {
   return node
 }
 
-function removeChildren(element) {
-  element.replaceChildren()
-}
-
 function getBoard() {
   return document.getElementsByClassName("board")[0]
 }
@@ -45,17 +42,21 @@ function switchCurrentPlayer() {
   }
 }
 
-function appendPiece(field, piece) {
-  const generatePiece = (color) => elt("div", { class: color + " piece"})
+function generateBoardElement(classNames, column) {
+  return ["div", { class: classNames, "data-column": column }]
+}
+
+function appendPieceToField(field, piece, column) {
+  const appendPiece = (color) => field.push(generateBoardElement(color + " piece", column))
   switch (piece) {
-    case playerBlue:
-      field.appendChild(generatePiece("blue"))
-      break
     case playerRed:
-      field.appendChild(generatePiece("red"))
+      appendPiece("red")
+      break
+    case playerBlue:
+      appendPiece("blue")
       break
     default:
-      // nothing to do
+      // append no piece, if field is empty
   }
 }
 
@@ -77,7 +78,7 @@ function columnHasCapacity(rowOfEmptyField) {
 }
 
 function placePiece(event) {
-  const column = event.currentTarget.dataset.column
+  const column = event.target.dataset.column
   const rowOfEmptyField = getRowOfLowestEmptyField(column)
   if (columnHasCapacity(rowOfEmptyField)) {
     state.board[rowOfEmptyField][column] = state.currentPlayer
@@ -87,29 +88,23 @@ function placePiece(event) {
 }
 
 function showBoard() {
-  const board = getBoard()
-  removeChildren(board)
+  const boardContainer = document.getElementsByClassName("board-container")[0]
+  const board = ["div", { class: "board" }]
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
-      const field = elt("div", { class: "field", "data-column": column.toString() })
-      field.addEventListener("click", placePiece)
-      appendPiece(field, state.board[row][column])
-      board.appendChild(field)
+      const columnAsString = column.toString()
+      const field = generateBoardElement("field", columnAsString)
+      appendPieceToField(field, state.board[row][column], columnAsString)
+      board.push(field)
     }
   }
+  boardContainer.innerHTML = render(board)
 }
 
 function updateCurrentPlayerInfo() {
   const currentPlayer = state.currentPlayer === playerRed ? "Rot" : "Blau"
   const infoText = "Spieler " + currentPlayer + " ist am Zug."
   document.getElementById("current-player-info").innerText = infoText
-}
-
-function disablePiecePlacement() {
-  const fields = document.getElementsByClassName("field")
-  for (const field of fields) {
-    field.removeEventListener("click", placePiece)
-  }
 }
 
 function handleWin() {
@@ -120,12 +115,13 @@ function handleWin() {
   if (playerRedWon || playerBlueWon) {
     winnerInfoLabel.innerText = playerRedWon ? "Rot hat gewonnen" : "Blau hat gewonnen"
     document.getElementById("current-player-info").innerText = ""
-    disablePiecePlacement()
+    getBoard().removeEventListener("click", placePiece)
   }
 }
 
 function updateGame() {
   showBoard()
+  getBoard().addEventListener("click", placePiece)
   updateCurrentPlayerInfo()
   handleWin()
 }
