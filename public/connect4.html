@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vier gewinnt</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="board"></div>
+  
+  <div class="controls">
+    <button onclick="loadState()">Load</button>
+    <button onclick="saveState()">Save</button>
+    <button onclick="newGame()">Neues Spiel</button>
+  </div>
+  <div>
+    <p id="current-player-info"></p>
+    <p id="persist-game-info"></p>
+  </div>
+
+  <script src="connect4.js" defer></script>
+
+</body>
+</html>

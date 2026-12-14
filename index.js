@@ -65,7 +65,13 @@ app.use(express.json())
 const apiKeys = ["wbeweb", "c4game"]
 
 //  unsere tolle in-memory Datenbank :)
-const data = { 1234567890: { demodata: "wbe is an inspiring challenge" } }
+const data = {
+  1234567890: { demodata: "wbe is an inspiring challenge" },
+  c4state: {
+    board: Array(6).fill("").map(el => Array(7).fill("")),
+    turnOfPlayerRed: true
+  }
+}
 
 //  GET-Request bearbeiten
 //
