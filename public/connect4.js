@@ -1,3 +1,5 @@
+import { connect4Winner } from "./winner.js"
+
 const rows = 6
 const columns = 7
 const noPiece = ""
@@ -103,9 +105,28 @@ function updateCurrentPlayerInfo() {
   document.getElementById("current-player-info").innerText = infoText
 }
 
+function disablePiecePlacement() {
+  const fields = document.getElementsByClassName("field")
+  for (const field of fields) {
+    field.removeEventListener("click", placePiece)
+  }
+}
+
+function handleWin() {
+  const playerRedWon = connect4Winner(playerRed, state.board)
+  const playerBlueWon = connect4Winner(playerBlue, state.board)
+  const winnerInfoLabel = document.getElementById("winner-info")
+  winnerInfoLabel.innerText = ""
+  if (playerRedWon || playerBlueWon) {
+    winnerInfoLabel.innerText = playerRedWon ? "Rot hat gewonnen" : "Blau hat gewonnen"
+    disablePiecePlacement()
+  }
+}
+
 function updateGame() {
   showBoard()
   updateCurrentPlayerInfo()
+  handleWin()
 }
 
 async function loadState() {
