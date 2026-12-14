@@ -1,15 +1,15 @@
 const rows = 6
 const columns = 7
 const noPiece = ""
-const bluePiece = "b"
-const redPiece = "r"
+const playerBlue = "b"
+const playerRed = "r"
 const noEmptyField = -1
 const service = "http://localhost:3000/api/data/c4state?api-key=c4game"
 
 function getNewGameState() {
   return {
     board: Array(rows).fill(noPiece).map(el => Array(columns).fill(noPiece)),
-    turnOfPlayerRed: true
+    currentPlayer: playerRed
   }
 }
 
@@ -35,13 +35,21 @@ function getBoard() {
   return document.getElementsByClassName("board")[0]
 }
 
+function switchCurrentPlayer() {
+  if (state.currentPlayer === playerRed) {
+    state.currentPlayer = playerBlue
+  } else {
+    state.currentPlayer = playerRed
+  }
+}
+
 function appendPiece(field, piece) {
   const generatePiece = (color) => elt("div", { class: color + " piece"})
   switch (piece) {
-    case bluePiece:
+    case playerBlue:
       field.appendChild(generatePiece("blue"))
       break
-    case redPiece:
+    case playerRed:
       field.appendChild(generatePiece("red"))
       break
     default:
@@ -70,9 +78,8 @@ function placePiece(event) {
   const column = event.currentTarget.dataset.column
   const rowOfEmptyField = getRowOfLowestEmptyField(column)
   if (columnHasCapacity(rowOfEmptyField)) {
-    const piece = state.turnOfPlayerRed ? redPiece : bluePiece
-    state.board[rowOfEmptyField][column] = piece
-    state.turnOfPlayerRed = !state.turnOfPlayerRed
+    state.board[rowOfEmptyField][column] = state.currentPlayer
+    switchCurrentPlayer()
     updateGame()
   }
 }
@@ -91,7 +98,7 @@ function showBoard() {
 }
 
 function updateCurrentPlayerInfo() {
-  const currentPlayer = state.turnOfPlayerRed ? "Rot" : "Blau"
+  const currentPlayer = state.currentPlayer === playerRed ? "Rot" : "Blau"
   const infoText = "Spieler " + currentPlayer + " ist am Zug."
   document.getElementById("current-player-info").innerText = infoText
 }
