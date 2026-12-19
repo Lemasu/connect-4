@@ -65,14 +65,6 @@ function getColumnOfField(field) {
   return column
 }
 
-function copyBoard(board) {
-  const copy = []
-  for (const row of board) {
-    copy.push(row.concat())
-  }
-  return copy
-}
-
 function placePiece(event) {
   if (state.winner !== noPiece) {
     return
@@ -81,7 +73,7 @@ function placePiece(event) {
   const rowOfEmptyField = getRowOfLowestEmptyField(column)
   if (columnHasCapacity(rowOfEmptyField)) {
     stateSeq.push(state)
-    const newBoard = copyBoard(state.board)
+    const newBoard = state.board.concat()
     newBoard[rowOfEmptyField] = setInList(state.board[rowOfEmptyField], column, state.currentPlayer)
     const newCurrentPlayer = switchCurrentPlayer(state.currentPlayer)
     state = setInObj(state, "board", newBoard)
@@ -108,8 +100,10 @@ function updateGame() {
 }
 
 function undoLastTurn() {
-  state = stateSeq.pop()
-  updateGame()
+  if (stateSeq.length > 0) {
+    state = stateSeq.pop()
+    updateGame()
+  }
 }
 
 async function loadGame() {
