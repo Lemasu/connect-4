@@ -91,6 +91,21 @@ function updateGame() {
   )
 }
 
+async function loadGame() {
+  const loadedGameState = localStorage.getItem("state")
+  state = JSON.parse(loadedGameState)
+  updateGame()
+}
+
+async function saveGame() {
+  localStorage.setItem("state", JSON.stringify(state))
+}
+
+function newGame() {
+  state = getNewGameState()
+  updateGame()
+}
+
 const Field = sjdon(({ type }) => {
   function generateFieldElement(classNames) {
     return ["div", { class: classNames }]
@@ -115,13 +130,20 @@ const Field = sjdon(({ type }) => {
   return (field)
 })
 
-const Board = sjdon(({ board }) => {
+const Board = sjdon(({ board, placePieceHandler }) => {
   let flatBoard = [].concat(...board)
   let fields = flatBoard.map((type) => [Field, { type }])
   return (
-    ["div", { className: "board", onClick: placePiece }, ...fields]
+    ["div", { className: "board", onClick: placePieceHandler }, ...fields]
   )
 })
+
+const ControlPanel = sjdon(({ loadGameHandler, saveGameHandler, newGameHandler }) => (
+  ["div",
+    ["button", { onClick: loadGameHandler}, "Laden"],
+    ["button", { onClick: saveGameHandler}, "Speichern"],
+    ["button", { onClick: newGameHandler}, "Neues Spiel"]]
+))
 
 const PlayerInfo = sjdon(({ currentPlayer, winner }) => {
   const getPlayerName = (color) => color === playerRed ? "Rot" : "Blau"
@@ -138,7 +160,8 @@ const App = sjdon(() => (
   ["div", { style: { background: "#fc3", padding: "0.5rem" } },
     ["h1", "Vier gewinnt", { className: "title" }],
     ["h2", { style: { textAlign: "right" } }, "React-Variante"],
-    [Board, { board: state.board }],
+    [Board, { board: state.board, placePieceHandler: placePiece }],
+    [ControlPanel, { loadGameHandler: loadGame, saveGameHandler: saveGame, newGameHandler: newGame }],
     [PlayerInfo, { currentPlayer: state.currentPlayer, winner: state.winner }]]
 ))
 
