@@ -6,8 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <meta name="theme-color" content="#000000">
   <title>Vier gewinnt</title>
+  <link rel="stylesheet" href="styles.css" />
   <script src="lib/react/react-demo.js"></script>
   <script src="lib/sjdon/sjdon.js"></script>
+  <script type="module" src="./connect4.js"></script>
 </head>
 
 <body>
@@ -15,23 +17,6 @@
     You need to enable JavaScript to run this app.
   </noscript>
   <div id="root"></div>
-
-  <script>
-
-
-    const App = sjdon(() => (
-      ["div", {style: {background:"#fc3",padding:"0.5rem"}},
-        ["h1", "Vier gewinnt", {className: "title"}],
-        ["h2", {style: {textAlign: "right"}}, "React-Variante"] ]
-    ))
-
-
-    const root = createRoot(document.getElementById('root'))
-
-    root.render(
-      parseSJDON([App])
-    )
-
-  </script>
 </body>
+
 </html>
