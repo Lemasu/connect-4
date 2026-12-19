@@ -3,23 +3,27 @@ import { rows, columns, noPiece, playerRed, playerBlue, noEmptyField } from "./h
 import { Board } from "./components/Board.js"
 import { ControlPanel } from "./components/ControlPanel.js"
 import { PlayerInfo } from "./components/PlayerInfo.js"
+import { setInList, setInObj } from "./helpers/immutableDataStructures.js"
 
-function getNewGameState() {
+function getNewGame() {
   return {
-    board: Array(rows).fill(noPiece).map(el => Array(columns).fill(noPiece)),
-    currentPlayer: playerRed,
-    winner: noPiece
+    state: {
+      board: Array(rows).fill(noPiece).map(el => Array(columns).fill(noPiece)),
+      currentPlayer: playerRed,
+      winner: noPiece
+    },
+    stateSeq: []
   }
 }
 
-let state = getNewGameState()
+let { state, stateSeq } = getNewGame()
 
-function switchCurrentPlayer() {
-  if (state.currentPlayer === playerRed) {
-    state.currentPlayer = playerBlue
-  } else {
-    state.currentPlayer = playerRed
+function switchCurrentPlayer(oldCurrentPlayer) {
+  let newCurrentPlayer = playerRed
+  if (oldCurrentPlayer === playerRed) {
+    newCurrentPlayer = playerBlue
   }
+  return newCurrentPlayer
 }
 
 function getRowOfLowestEmptyField(column) {
@@ -61,6 +65,14 @@ function getColumnOfField(field) {
   return column
 }
 
+function copyBoard(board) {
+  const copy = []
+  for (const row of board) {
+    copy.push(row.concat())
+  }
+  return copy
+}
+
 function placePiece(event) {
   if (state.winner !== noPiece) {
     return
@@ -68,18 +80,23 @@ function placePiece(event) {
   const column = getColumnOfField(event.target)
   const rowOfEmptyField = getRowOfLowestEmptyField(column)
   if (columnHasCapacity(rowOfEmptyField)) {
-    state.board[rowOfEmptyField][column] = state.currentPlayer
-    switchCurrentPlayer()
+    stateSeq.push(state)
+    const newBoard = copyBoard(state.board)
+    newBoard[rowOfEmptyField] = setInList(state.board[rowOfEmptyField], column, state.currentPlayer)
+    const newCurrentPlayer = switchCurrentPlayer(state.currentPlayer)
+    state = setInObj(state, "board", newBoard)
+    state = setInObj(state, "currentPlayer", newCurrentPlayer)
     updateGame()
   }
 }
 
 function handleWin() {
+  const attribute = "winner"
   if (connect4Winner(playerRed, state.board)) {
-    state.winner = playerRed
+    state.winner = setInObj(state, attribute, playerRed)
   }
   if (connect4Winner(playerBlue, state.board)) {
-    state.winner = playerBlue
+    state.winner = setInObj(state, attribute, playerBlue)
   }
 }
 
@@ -88,6 +105,11 @@ function updateGame() {
   root.render(
     parseSJDON([App])
   )
+}
+
+function undoLastTurn() {
+  state = stateSeq.pop()
+  updateGame()
 }
 
 async function loadGame() {
@@ -101,7 +123,7 @@ async function saveGame() {
 }
 
 function newGame() {
-  state = getNewGameState()
+  ({ state, stateSeq } = getNewGame())
   updateGame()
 }
 
@@ -110,7 +132,7 @@ const App = sjdon(() => (
     ["h1", "Vier gewinnt", { className: "title" }],
     ["h2", { style: { textAlign: "right" } }, "React-Variante"],
     [Board, { board: state.board, placePieceHandler: placePiece }],
-    [ControlPanel, { loadGameHandler: loadGame, saveGameHandler: saveGame, newGameHandler: newGame }],
+    [ControlPanel, { undoLastTurnHandler: undoLastTurn, loadGameHandler: loadGame, saveGameHandler: saveGame, newGameHandler: newGame }],
     [PlayerInfo, { currentPlayer: state.currentPlayer, winner: state.winner }]]
 ))
 
