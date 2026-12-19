@@ -1,5 +1,5 @@
 import { connect4Winner } from "./helpers/winner.js"
-import { rows, columns, noPiece, playerRed, playerBlue, noEmptyField } from "./helpers/constants.js"
+import { rows, columns, noPiece, playerRed, playerBlue, noEmptyField, saveGameKey } from "./helpers/constants.js"
 import { Board } from "./components/Board.js"
 import { ControlPanel } from "./components/ControlPanel.js"
 import { PlayerInfo } from "./components/PlayerInfo.js"
@@ -107,13 +107,15 @@ function undoLastTurn() {
 }
 
 async function loadGame() {
-  const loadedGameState = localStorage.getItem("state")
-  state = JSON.parse(loadedGameState)
-  updateGame()
+  const loadedGameState = localStorage.getItem(saveGameKey)
+  if (loadedGameState !== null) {
+    ({ state, stateSeq } = JSON.parse(loadedGameState))
+    updateGame()
+  }
 }
 
 async function saveGame() {
-  localStorage.setItem("state", JSON.stringify(state))
+  localStorage.setItem(saveGameKey, JSON.stringify({ state, stateSeq }))
 }
 
 function newGame() {

@@ -4,3 +4,4 @@ export const noPiece = ""
 export const playerBlue = "b"
 export const playerRed = "r"
 export const noEmptyField = -1
+export const saveGameKey = "game"
