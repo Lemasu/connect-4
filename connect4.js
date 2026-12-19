@@ -85,10 +85,10 @@ function placePiece(event) {
 function handleWin() {
   const attribute = "winner"
   if (connect4Winner(playerRed, state.board)) {
-    state.winner = setInObj(state, attribute, playerRed)
+    state = setInObj(state, attribute, playerRed)
   }
   if (connect4Winner(playerBlue, state.board)) {
-    state.winner = setInObj(state, attribute, playerBlue)
+    state = setInObj(state, attribute, playerBlue)
   }
 }
 
