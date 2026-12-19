@@ -1,11 +1,8 @@
 import { connect4Winner } from "./helpers/winner.js"
-
-const rows = 6
-const columns = 7
-const noPiece = ""
-const playerBlue = "b"
-const playerRed = "r"
-const noEmptyField = -1
+import { rows, columns, noPiece, playerRed, playerBlue, noEmptyField } from "./helpers/constants.js"
+import { Board } from "./components/Board.js"
+import { ControlPanel } from "./components/ControlPanel.js"
+import { PlayerInfo } from "./components/PlayerInfo.js"
 
 function getNewGameState() {
   return {
@@ -65,10 +62,12 @@ function getColumnOfField(field) {
 }
 
 function placePiece(event) {
-  console.log("Hallo")
+  if (state.winner !== noPiece) {
+    return
+  }
   const column = getColumnOfField(event.target)
   const rowOfEmptyField = getRowOfLowestEmptyField(column)
-  if (state.winner === noPiece && columnHasCapacity(rowOfEmptyField)) {
+  if (columnHasCapacity(rowOfEmptyField)) {
     state.board[rowOfEmptyField][column] = state.currentPlayer
     switchCurrentPlayer()
     updateGame()
@@ -105,56 +104,6 @@ function newGame() {
   state = getNewGameState()
   updateGame()
 }
-
-const Field = sjdon(({ type }) => {
-  function generateFieldElement(classNames) {
-    return ["div", { class: classNames }]
-  }
-
-  function appendPieceToField(field, pieceType) {
-    const appendPiece = (color) => field.push(generateFieldElement("piece " + color))
-    switch (pieceType) {
-      case playerRed:
-        appendPiece("red")
-        break
-      case playerBlue:
-        appendPiece("blue")
-        break
-      default:
-      // append no piece, if field is empty
-    }
-  }
-
-  const field = generateFieldElement("field")
-  appendPieceToField(field, type)
-  return (field)
-})
-
-const Board = sjdon(({ board, placePieceHandler }) => {
-  let flatBoard = [].concat(...board)
-  let fields = flatBoard.map((type) => [Field, { type }])
-  return (
-    ["div", { className: "board", onClick: placePieceHandler }, ...fields]
-  )
-})
-
-const ControlPanel = sjdon(({ loadGameHandler, saveGameHandler, newGameHandler }) => (
-  ["div",
-    ["button", { onClick: loadGameHandler}, "Laden"],
-    ["button", { onClick: saveGameHandler}, "Speichern"],
-    ["button", { onClick: newGameHandler}, "Neues Spiel"]]
-))
-
-const PlayerInfo = sjdon(({ currentPlayer, winner }) => {
-  const getPlayerName = (color) => color === playerRed ? "Rot" : "Blau"
-  let infoText = "Spieler " + getPlayerName(currentPlayer) + " ist am Zug."
-  if (winner !== noPiece) {
-    infoText = getPlayerName(winner) + " hat gewonnen"
-  }
-  return (
-    ["div", ["p", infoText]]
-  )
-})
 
 const App = sjdon(() => (
   ["div", { style: { background: "#fc3", padding: "0.5rem" } },
